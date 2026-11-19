@@ -1,5 +1,5 @@
 add_library(App STATIC
-        App.cpp
+    App.cpp
 )
 target_include_directories(App PUBLIC "..")
-target_link_libraries(App PRIVATE UI Util)
+target_link_libraries(App PRIVATE Audio UI Util)
