@@ -6,9 +6,11 @@
 
 #include "App.h"
 
+#include <Audio/AudioPlayer.h>
 #include <Debug/DebugAssetLoader.h>
 #include <Gfx/AssetLoader.h>
 #include <SDL3/SDL_init.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <UI/AssetLoader.h>
 #include <UI/Window.h>
 #include <Util/Log.h>
@@ -22,7 +24,7 @@ ErrorOr<Ref<App>> App::post_settings_init(V2I window_size, bool is_windowed, Str
     MemoryArena system_arena { "System"_s };
 
     // Init SDL
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
+    if (!SDL_Init(SDL_INIT_AUDIO | SDL_INIT_VIDEO)) {
         return Error { myprintf("SDL could not be initialised! :(\n {0}"_s, { String::from_null_terminated(SDL_GetError()) }) };
     }
 
@@ -36,6 +38,14 @@ ErrorOr<Ref<App>> App::post_settings_init(V2I window_size, bool is_windowed, Str
     if (!is_windowed) {
         SDL_SetWindowFullscreen(window, true);
     }
+
+    // Init audio
+    if (!MIX_Init()) {
+        return Error { myprintf("SDL_mixer could not be initialised! :(\n {0}"_s, { String::from_null_terminated(SDL_GetError()) }) };
+    }
+
+    if (auto maybe_error = Audio::AudioPlayer::initialize(); maybe_error.is_error())
+        return maybe_error.release_error();
 
     // Init input
     init_input_state(system_arena);
@@ -96,6 +106,7 @@ App::~App()
     m_scene->on_exit();
 
     freeRenderer();
+    MIX_Quit();
     SDL_DestroyWindow(m_sdl_window);
     SDL_Quit();
 }
