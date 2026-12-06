@@ -39,10 +39,12 @@ App::App(float seconds_per_frame, OwnedRef<Scene> scene)
     , m_cosmetic_random(Random::create())
     , m_scene(move(scene))
 {
+    m_scene->on_enter();
 }
 
 App::~App()
 {
+    m_scene->on_exit();
     logInfo("Destructing app"_s);
 }
 
@@ -55,8 +57,11 @@ void App::transition_to_next_scene_if_needed()
 {
     if (!m_next_scene)
         return;
-    UI::closeAllWindows();
+
+    m_scene->on_exit();
+    UI::closeAllWindows(); // FIXME: Should this go here? Or in Scene::on_leave() or something?
     m_scene = m_next_scene.release_nonnull();
+    m_scene->on_enter();
 }
 
 Scene& App::scene() const

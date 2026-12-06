@@ -12,5 +12,7 @@ class Scene {
 public:
     virtual ~Scene() = default;
 
+    virtual void on_enter() { }
     virtual void update_and_render(float delta_time) = 0;
+    virtual void on_exit() { }
 };
