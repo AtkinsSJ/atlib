@@ -13,12 +13,12 @@
 template<typename T>
 class [[nodiscard]] ErrorOr {
 public:
-    ErrorOr(Error&& error)
+    ErrorOr(Error error)
         : m_value(move(error))
     {
     }
 
-    ErrorOr(T&& value)
+    ErrorOr(T value)
         : m_value(move(value))
     {
     }
