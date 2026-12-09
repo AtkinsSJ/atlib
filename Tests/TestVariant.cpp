@@ -5,6 +5,7 @@
  */
 
 #include "Harness/Harness.h"
+#include <Util/Function.h>
 #include <Util/HashMap.h>
 #include <Util/String.h>
 #include <Util/Variant.h>
@@ -16,61 +17,63 @@ void test_main()
         bool operator==(Thing const&) const = default;
     };
 
-    Variant<Empty, float, Thing> variant;
+    {
+        Variant<Empty, float, Thing> variant;
 
-    EXPECT(variant.can_contain<Empty>());
-    EXPECT(variant.can_contain<float>());
-    EXPECT(variant.can_contain<Thing>());
-    EXPECT(!variant.can_contain<u8>());
-    EXPECT(!variant.can_contain<Thing*>());
+        EXPECT(variant.can_contain<Empty>());
+        EXPECT(variant.can_contain<float>());
+        EXPECT(variant.can_contain<Thing>());
+        EXPECT(!variant.can_contain<u8>());
+        EXPECT(!variant.can_contain<Thing*>());
 
-    [[maybe_unused]] auto& empty = variant.get<Empty>();
-    EXPECT(variant.has<Empty>());
-    EXPECT(!variant.has<float>());
-    EXPECT(!variant.has<Thing>());
+        [[maybe_unused]] auto& empty = variant.get<Empty>();
+        EXPECT(variant.has<Empty>());
+        EXPECT(!variant.has<float>());
+        EXPECT(!variant.has<Thing>());
 
-    variant = 13.37f;
-    EXPECT(!variant.has<Empty>());
-    EXPECT(variant.has<float>());
-    EXPECT(!variant.has<Thing>());
-    EXPECT(variant.get<float>() == 13.37f);
+        variant = 13.37f;
+        EXPECT(!variant.has<Empty>());
+        EXPECT(variant.has<float>());
+        EXPECT(!variant.has<Thing>());
+        EXPECT(variant.get<float>() == 13.37f);
 
-    variant = Thing();
-    EXPECT(!variant.has<Empty>());
-    EXPECT(!variant.has<float>());
-    EXPECT(variant.has<Thing>());
-    EXPECT(variant.get<Thing>().number == 42);
+        variant = Thing();
+        EXPECT(!variant.has<Empty>());
+        EXPECT(!variant.has<float>());
+        EXPECT(variant.has<Thing>());
+        EXPECT(variant.get<Thing>().number == 42);
 
-    variant = Thing(32);
-    EXPECT(!variant.has<Empty>());
-    EXPECT(!variant.has<float>());
-    EXPECT(variant.has<Thing>());
-    EXPECT(variant.get<Thing>().number == 32);
+        variant = Thing(32);
+        EXPECT(!variant.has<Empty>());
+        EXPECT(!variant.has<float>());
+        EXPECT(variant.has<Thing>());
+        EXPECT(variant.get<Thing>().number == 32);
 
-    variant = Empty {};
-    EXPECT(variant.has<Empty>());
-    EXPECT(!variant.has<float>());
-    EXPECT(!variant.has<Thing>());
+        variant = Empty {};
+        EXPECT(variant.has<Empty>());
+        EXPECT(!variant.has<float>());
+        EXPECT(!variant.has<Thing>());
 
-    Variant<Empty, float, Thing> other_variant;
-    EXPECT(variant == other_variant);
-    other_variant.set(Thing(17));
-    EXPECT(variant != other_variant);
+        Variant<Empty, float, Thing> other_variant;
+        EXPECT(variant == other_variant);
+        other_variant.set(Thing(17));
+        EXPECT(variant != other_variant);
 
-    variant.visit([](auto&) { EXPECT(true); });
+        variant.visit([](auto&) { EXPECT(true); });
 
-    variant.visit(
-        [](Empty&) { EXPECT(true); },
-        [](float&) { EXPECT(false); },
-        [](Thing&) { EXPECT(false); });
+        variant.visit(
+            [](Empty&) { EXPECT(true); },
+            [](float&) { EXPECT(false); },
+            [](Thing&) { EXPECT(false); });
 
-    other_variant.visit(
-        [](Empty&) { EXPECT(false); },
-        [](float&) { EXPECT(false); },
-        [](Thing&) { EXPECT(true); });
+        other_variant.visit(
+            [](Empty&) { EXPECT(false); },
+            [](float&) { EXPECT(false); },
+            [](Thing&) { EXPECT(true); });
 
-    variant.set(Thing(17));
-    EXPECT(variant == other_variant);
+        variant.set(Thing(17));
+        EXPECT(variant == other_variant);
+    }
 
     {
         Variant<u8, s32, float, double> all_numbers { 17 };
@@ -131,5 +134,32 @@ void test_main()
             EXPECT(world == 17);
         }
         EXPECT(!held_table.get("huh?"_s).has_value());
+    }
+
+    // Test Variant containing pointers
+    {
+        Variant<Empty, Thing*> variant;
+        EXPECT(variant.has<Empty>());
+        Thing thing { 12 };
+        variant = &thing;
+        EXPECT(variant.has<Thing*>());
+        EXPECT(variant.get<Thing*>()->number == 12);
+        thing.number = 74;
+        EXPECT(variant.get<Thing*>()->number == 74);
+    }
+
+    // Test functions
+    {
+        using VF = Function<void()>;
+        Variant<Empty, VF> variant;
+        EXPECT(variant.has<Empty>());
+        u32 calls = 0;
+        VF func = [&calls]() {
+            calls++;
+        };
+        variant.set(func);
+        EXPECT(variant.has<VF>());
+        variant.get<VF>().operator()();
+        EXPECT(calls == 1);
     }
 }
