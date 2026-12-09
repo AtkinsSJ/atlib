@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025, Sam Atkins <sam@samatkins.co.uk>
+ * Copyright (c) 2025-2026, Sam Atkins <sam@samatkins.co.uk>
  *
  * SPDX-License-Identifier: BSD-2-Clause
  */
@@ -9,10 +9,23 @@
 
 namespace Paths {
 
+static Optional<String> s_org_name;
+static Optional<String> s_app_name;
+
+void set_app_paths(String org_name, String app_name)
+{
+    ASSERT(!s_org_name.has_value());
+    ASSERT(!s_app_name.has_value());
+
+    s_org_name = move(org_name);
+    s_app_name = move(app_name);
+}
+
 String user_data()
 {
-    static String s_user_data_path = String::from_null_terminated(SDL_GetPrefPath("Baffled Badger Games", "CitySim"));
-    return s_user_data_path;
+    return String::from_null_terminated(SDL_GetPrefPath(
+        s_org_name.value().raw_pointer_to_characters(),
+        s_app_name.value().raw_pointer_to_characters()));
 }
 
 String user_settings_file()

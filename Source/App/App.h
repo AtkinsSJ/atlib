@@ -10,6 +10,7 @@
 #include <App/Scene.h>
 #include <Debug/Console.h>
 #include <Debug/Debug.h>
+#include <IO/Paths.h>
 #include <SDL3/SDL_video.h>
 #include <Settings/Settings.h>
 #include <Util/Log.h>
@@ -20,19 +21,19 @@
 class App {
 public:
     template<typename GameSettingsState>
-    static ErrorOr<Ref<App>> initialize(String const& title, float seconds_per_frame, OwnedRef<Scene> scene, bool enable_debugging)
+    static ErrorOr<Ref<App>> initialize(String const& org_name, String const& app_name, String const& window_title, float seconds_per_frame, OwnedRef<Scene> scene, bool enable_debugging)
     {
         logInfo("Constructing app"_s);
         ASSERT(s_app == nullptr);
+
+        // Init paths
+        Paths::set_app_paths(org_name, app_name);
 
         // Init debug system
         if (enable_debugging) {
             debugInit();
             Console::init(globalDebugState->arena, 0.2f, 0.9f, 6.0f);
         }
-
-        // TODO: Init paths
-        // Paths::user_data() currently hard-codes the org and app names, we need to pass those in here.
 
         // Init settings
         // FIXME: We're relying on these two settings being defined, but that might not be true.
@@ -44,7 +45,7 @@ public:
         auto is_windowed = settings.template get_typed_setting<bool>("windowed"_s).value_or(true);
 
         // Everything else can be done outside of a template function, so let's do that.
-        return post_settings_init(resolution, is_windowed, title, seconds_per_frame, move(scene));
+        return post_settings_init(resolution, is_windowed, window_title, seconds_per_frame, move(scene));
     }
 
     // FIXME: Temporary measure!
