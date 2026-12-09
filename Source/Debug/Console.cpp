@@ -293,9 +293,9 @@ void Console::handle_command(StringView command_input)
 
 void Console::write_line(String text, ConsoleLineStyle line_style)
 {
-    ConsoleOutputLine* line = s_console->m_output_lines.appendBlank();
+    ConsoleOutputLine* line = m_output_lines.appendBlank();
     line->style = line_style;
-    line->text = s_console->m_output_lines.allocator->allocate_string(text);
+    line->text = m_output_lines.allocator->allocate_string(text);
 }
 
 void consoleWriteLine(String text, ConsoleLineStyle style)
