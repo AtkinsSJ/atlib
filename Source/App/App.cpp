@@ -5,20 +5,65 @@
  */
 
 #include "App.h"
-#include <App/Scene.h>
+
+#include <Debug/DebugAssetLoader.h>
+#include <Gfx/AssetLoader.h>
+#include <SDL3/SDL_init.h>
+#include <UI/AssetLoader.h>
 #include <UI/Window.h>
 #include <Util/Log.h>
 #include <Util/Random.h>
 #include <Util/String.h>
 
-static OwnedPtr<App> s_app = nullptr;
+App* App::s_app = nullptr;
 
-App& App::initialize(float seconds_per_frame, OwnedRef<Scene> scene)
+ErrorOr<Ref<App>> App::post_settings_init(V2I window_size, bool is_windowed, String const& window_title, float seconds_per_frame, OwnedRef<Scene> scene)
 {
-    logInfo("Constructing app"_s);
-    ASSERT(s_app == nullptr);
-    s_app = OwnedPtr<App>::adopt(new App(seconds_per_frame, move(scene)));
-    return *s_app;
+    MemoryArena system_arena { "System"_s };
+
+    // Init SDL
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        return Error { myprintf("SDL could not be initialised! :(\n {0}"_s, { String::from_null_terminated(SDL_GetError()) }) };
+    }
+
+    SDL_Window* window = SDL_CreateWindow(window_title.raw_pointer_to_characters(), window_size.x, window_size.y, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
+
+    if (!window) {
+        return Error { myprintf("Window could not be created! :(\n {0}"_s, { String::from_null_terminated(SDL_GetError()) }) };
+    }
+
+    SDL_SetWindowMinimumSize(window, 800, 600);
+    if (!is_windowed) {
+        SDL_SetWindowFullscreen(window, true);
+    }
+
+    // Init input
+    init_input_state(system_arena);
+
+    // Init assets
+    Assets::initAssets("Assets"_s);
+    auto& assets = asset_manager();
+
+    // Init renderer
+    if (!Renderer::initialize(window))
+        return Error { "Failed to initialize renderer!"_s };
+    auto& renderer = the_renderer();
+
+    // Register asset loaders and listeners
+    assets.register_listener(renderer);
+    if (Console::is_enabled())
+        assets.register_listener(Console::the());
+    assets.register_asset_loader(adopt_own(*new Gfx::AssetLoader));
+    assets.register_asset_loader(adopt_own(*new UI::AssetLoader));
+    assets.register_asset_loader(adopt_own(*new DebugAssetLoader));
+
+    s_app = new App(move(system_arena), window, seconds_per_frame, move(scene));
+
+    // Init UI
+    // NB: Done after creating the App, because it stores a pointer to the system arena.
+    UI::init(&s_app->system_arena());
+
+    return { *s_app };
 }
 
 void App::destruct()
@@ -34,8 +79,10 @@ App& App::the()
     return *s_app;
 }
 
-App::App(float seconds_per_frame, OwnedRef<Scene> scene)
-    : m_delta_time(seconds_per_frame)
+App::App(MemoryArena&& system_arena, SDL_Window* window, float seconds_per_frame, OwnedRef<Scene> scene)
+    : m_system_arena(move(system_arena))
+    , m_sdl_window(window)
+    , m_delta_time(seconds_per_frame)
     , m_cosmetic_random(Random::create())
     , m_scene(move(scene))
 {
@@ -44,8 +91,13 @@ App::App(float seconds_per_frame, OwnedRef<Scene> scene)
 
 App::~App()
 {
-    m_scene->on_exit();
     logInfo("Destructing app"_s);
+
+    m_scene->on_exit();
+
+    freeRenderer();
+    SDL_DestroyWindow(m_sdl_window);
+    SDL_Quit();
 }
 
 void App::switch_to_scene(OwnedRef<Scene> scene)
