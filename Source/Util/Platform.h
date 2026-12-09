@@ -6,19 +6,17 @@
 
 #pragma once
 
-// FIXME: Replace these with the SDL_PLATFORM_FOO macros.
+#include <SDL3/SDL_platform_defines.h>
 
-#ifdef __linux__
+#ifdef SDL_PLATFORM_LINUX
 #    define OS_LINUX 1
-#elifdef _WIN32
-#    define OS_WINDOWS 1
-#endif
-
-#ifndef OS_LINUX
+#else
 #    define OS_LINUX 0
 #endif
 
-#ifndef OS_WINDOWS
+#ifdef SDL_PLATFORM_WINDOWS
+#    define OS_WINDOWS 1
+#else
 #    define OS_WINDOWS 0
 #endif
 
