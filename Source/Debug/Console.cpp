@@ -338,20 +338,19 @@ void Console::before_assets_unloaded()
     m_command_shortcuts.clear();
 }
 
-#define ConsoleCommand(name) static void cmd_##name([[maybe_unused]] Console& console, [[maybe_unused]] Lexer& arguments)
-ConsoleCommand(exit)
+static void cmd_exit(Console& console, Lexer&)
 {
     console.write_line("Quitting game..."_s, ConsoleLineStyle::Success);
     input_state().receivedQuitSignal = true;
 }
 
-ConsoleCommand(hello)
+static void cmd_hello(Console& console, Lexer&)
 {
     console.write_line("Hello human!"_s);
     console.write_line(myprintf("Testing formatInt bases: 10:{0}, 16:{1}, 36:{2}, 8:{3}, 2:{4}"_s, { formatInt(123456, 10), formatInt(123456, 16), formatInt(123456, 36), formatInt(123456, 8), formatInt(123456, 2) }));
 }
 
-ConsoleCommand(help)
+static void cmd_help(Console& console, Lexer&)
 {
     console.write_line("Available commands are:"_s);
 
@@ -359,18 +358,18 @@ ConsoleCommand(help)
         console.write_line(myprintf(" - {0}"_s, { name }));
 }
 
-ConsoleCommand(reload_assets)
+static void cmd_reload_assets(Console&, Lexer&)
 {
     asset_manager().reload();
 }
 
-ConsoleCommand(reload_settings)
+static void cmd_reload_settings(Console&, Lexer&)
 {
     Settings::the().load();
     Settings::the().apply();
 }
 
-ConsoleCommand(setting)
+static void cmd_setting(Console& console, Lexer& arguments)
 {
     auto& settings = *Settings::the().settings;
 
@@ -409,7 +408,7 @@ ConsoleCommand(setting)
     }
 }
 
-ConsoleCommand(speed)
+static void cmd_speed(Console& console, Lexer& arguments)
 {
     auto& app = App::the();
 
@@ -430,7 +429,7 @@ ConsoleCommand(speed)
     console.write_line("Usage: `speed [MULTIPLIER]`, where MULTIPLIER is a float, or with no argument to list the current speed"_s, ConsoleLineStyle::Error);
 }
 
-ConsoleCommand(toast)
+static void cmd_toast(Console& console, Lexer& arguments)
 {
     auto text = arguments.consume_remainder();
     if (!text.has_value()) {
@@ -440,7 +439,7 @@ ConsoleCommand(toast)
     UI::Toast::show(text.release_value());
 }
 
-ConsoleCommand(zoom)
+static void cmd_zoom(Console& console, Lexer& arguments)
 {
     auto& renderer = the_renderer();
 
@@ -461,7 +460,6 @@ ConsoleCommand(zoom)
         console.write_line("Usage: `zoom [SCALE]`, where SCALE is a float, or with no argument to list the current zoom"_s, ConsoleLineStyle::Error);
     }
 }
-#undef ConsoleCommand
 
 void Console::register_default_commands()
 {
