@@ -66,10 +66,8 @@ ErrorOr<Ref<App>> App::post_settings_init(V2I window_size, bool is_windowed, Str
     return { *s_app };
 }
 
-void App::destruct()
+void App::destroy()
 {
-    // FIXME: This is a stop-gap measure until everything is fixed up.
-    //        We shouldn't need to close the app manually before the Renderer, but we currently do.
     s_app = nullptr;
 }
 

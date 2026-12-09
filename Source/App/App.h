@@ -48,8 +48,7 @@ public:
         return post_settings_init(resolution, is_windowed, window_title, seconds_per_frame, move(scene));
     }
 
-    // FIXME: Temporary measure!
-    static void destruct();
+    static void destroy();
     static App& the();
     ~App();
 
