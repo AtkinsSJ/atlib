@@ -54,6 +54,7 @@ public:
 
     void register_command(Command&&);
     void register_default_commands();
+    void unregister_command(String const& name);
     HashMap<String, Command> const& commands() const { return m_commands; }
 
 private:

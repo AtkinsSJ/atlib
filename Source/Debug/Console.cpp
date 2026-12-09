@@ -58,6 +58,7 @@ Console& Console::init(Allocator& allocator, float open_height, float maximised_
 
     SDL_GetLogOutputFunction(&default_logger, &default_logger_user_data);
     SDL_SetLogOutputFunction(&console_log_output_function, nullptr);
+    s_console->write_line("Type 'help' to list commands."_s, ConsoleLineStyle::Default);
 
     return *s_console;
 }
@@ -322,6 +323,11 @@ void Console::register_command(Command&& command)
 {
     auto name = command.name;
     m_commands.set(name, move(command));
+}
+
+void Console::unregister_command(String const& name)
+{
+    m_commands.remove(name);
 }
 
 void Console::after_assets_loaded()
