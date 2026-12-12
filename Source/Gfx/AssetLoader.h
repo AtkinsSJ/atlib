@@ -21,9 +21,9 @@ public:
     virtual ErrorOr<OwnedRef<Asset>> load_asset(AssetMetadata&, Blob file_data) override;
 
 private:
-    AssetType m_cursor_defs_type;
-    AssetType m_palette_defs_type;
-    AssetType m_sprite_defs_type;
+    AssetType m_cursor_defs_type {};
+    AssetType m_palette_defs_type {};
+    AssetType m_sprite_defs_type {};
 };
 
 }

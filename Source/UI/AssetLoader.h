@@ -20,7 +20,7 @@ public:
     virtual ErrorOr<OwnedRef<Asset>> load_asset(AssetMetadata&, Blob file_data) override;
 
 private:
-    AssetType m_theme_asset_type;
+    AssetType m_theme_asset_type {};
 };
 
 }
