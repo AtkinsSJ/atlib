@@ -356,9 +356,22 @@ String getText(String name, std::initializer_list<StringView> args)
 
 String AssetManager::make_asset_path(AssetType type, StringView short_name) const
 {
-    auto& loader = get_asset_loader_for_type(type);
-    if (auto path = loader.make_asset_path(*this, type, short_name); path.has_value())
+    auto& type_data = asset_type_data[type];
+
+    // FIXME: Some asset types still need a manual path override
+    if (auto path = type_data.loader.make_asset_path(*this, type, short_name); path.has_value())
         return path.release_value();
+
+    if (type_data.config.directory.has_value()) {
+        return myprintf("{0}/{1}/{2}"_s,
+            {
+                assetsPath,
+                type_data.config.directory.value(),
+                short_name,
+            },
+            true);
+    }
+
     return myprintf("{0}/{1}"_s, { assetsPath, short_name }, true);
 }
 
@@ -383,6 +396,7 @@ AssetType AssetManager::register_asset_type(String name, AssetLoader& loader, As
     ASSERT(asset_type_data.count == type);
     AssetTypeData data {
         .name = name,
+        .config = config,
         .loader = loader,
         .assets_with_this_type = {},
         .placeholder_asset = {},

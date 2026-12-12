@@ -22,13 +22,6 @@ void BuiltinAssetLoader::create_placeholder_assets(AssetManager& assets)
     assets.set_placeholder_asset(Texts::asset_type(), adopt_own(*new Texts));
 }
 
-Optional<String> BuiltinAssetLoader::make_asset_path(AssetManager const& assets, AssetType type, StringView short_name)
-{
-    if (type == Texts::asset_type())
-        return myprintf("{0}/locale/{1}"_s, { assets.assetsPath, short_name }, true);
-    return {};
-}
-
 ErrorOr<OwnedRef<Asset>> BuiltinAssetLoader::load_asset(AssetMetadata& metadata, Blob file_data)
 {
     auto to_error_or_asset = [](auto error_or_asset_subclass) -> ErrorOr<OwnedRef<Asset>> {

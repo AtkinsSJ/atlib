@@ -65,12 +65,6 @@ Optional<String> AssetLoader::make_asset_path(AssetManager const& assets, AssetT
 {
     if (type == Cursor::asset_type())
         return myprintf("{0}/cursors/{1}"_s, { assets.assetsPath, short_name }, true);
-    if (type == BitmapFont::asset_type())
-        return myprintf("{0}/fonts/{1}"_s, { assets.assetsPath, short_name }, true);
-    if (type == Shader::asset_type())
-        return myprintf("{0}/shaders/{1}"_s, { assets.assetsPath, short_name }, true);
-    if (type == Texture::asset_type())
-        return myprintf("{0}/textures/{1}"_s, { assets.assetsPath, short_name }, true);
     return {};
 }
 
