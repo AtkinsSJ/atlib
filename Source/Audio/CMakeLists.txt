@@ -1,6 +1,7 @@
 add_library(Audio STATIC
+    AssetLoader.cpp
     AudioPlayer.cpp
-    Sound.cpp
+    Clip.cpp
 )
 
 find_package(SDL3 REQUIRED CONFIG REQUIRED COMPONENTS SDL3)

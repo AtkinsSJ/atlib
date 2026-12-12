@@ -6,6 +6,7 @@
 
 #include "App.h"
 
+#include <Audio/AssetLoader.h>
 #include <Audio/AudioPlayer.h>
 #include <Debug/DebugAssetLoader.h>
 #include <Gfx/AssetLoader.h>
@@ -63,6 +64,7 @@ ErrorOr<Ref<App>> App::post_settings_init(V2I window_size, bool is_windowed, Str
     assets.register_listener(renderer);
     if (Console::is_enabled())
         assets.register_listener(Console::the());
+    assets.register_asset_loader(adopt_own(*new Audio::AssetLoader));
     assets.register_asset_loader(adopt_own(*new Gfx::AssetLoader));
     assets.register_asset_loader(adopt_own(*new UI::AssetLoader));
     assets.register_asset_loader(adopt_own(*new DebugAssetLoader));

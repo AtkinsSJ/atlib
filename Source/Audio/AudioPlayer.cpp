@@ -22,6 +22,13 @@ ErrorOr<Empty> AudioPlayer::initialize()
     }
 
     s_audio_player = new AudioPlayer(*mixer);
+
+    auto audio_decoder_count = MIX_GetNumAudioDecoders();
+    logDebug("{} audio decoders available:"_s, { formatInt(audio_decoder_count) });
+    for (auto i = 0; i < audio_decoder_count; ++i) {
+        logDebug("{}) {}"_s, { formatInt(i), StringView::from_c_string(MIX_GetAudioDecoder(i)) });
+    }
+
     return Empty {};
 }
 

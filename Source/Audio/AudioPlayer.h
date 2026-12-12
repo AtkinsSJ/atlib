@@ -18,6 +18,9 @@ public:
 
     ~AudioPlayer();
 
+    // FIXME: Temporary for hacky playback.
+    MIX_Mixer& mixer() { return m_mixer; }
+
 private:
     explicit AudioPlayer(MIX_Mixer&);
 
