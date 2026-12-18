@@ -35,6 +35,12 @@ inline constexpr bool IsCallableWithArguments = requires(Callable callable) {
 };
 
 template<typename T>
+inline constexpr bool IsCopyable = requires(T const& a, T& b) {
+    T { a };
+    b = a;
+};
+
+template<typename T>
 inline constexpr bool IsIntegral = false;
 
 template<>

@@ -34,6 +34,7 @@ public:
     }
 
     Optional(Optional const& other)
+    requires(IsCopyable<T>)
         : m_has_value(other.has_value())
     {
         if (other.has_value())
@@ -52,6 +53,7 @@ public:
     }
 
     Optional& operator=(Optional const& other)
+    requires(IsCopyable<T>)
     {
         if (this == &other)
             return *this;
