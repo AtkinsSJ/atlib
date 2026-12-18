@@ -91,6 +91,10 @@ AssetMetadata* AssetManager::add_asset(AssetType type, StringView short_name, Fl
             if (!asset->locale.has_value())
                 logWarn("Unrecognized locale for asset '{0}'."_s, { asset->fullName });
         }
+
+        if (asset_type_data[type].config.parse_property.has_value()) {
+            asset->metadata_file_full_name = assetStrings.intern(make_asset_path(asset->type, myprintf("{}.metadata"_s, { internedShortName })));
+        }
     }
     asset->state = AssetMetadata::State::Unloaded;
     asset->flags = flags;
@@ -105,6 +109,8 @@ void loadAsset(AssetMetadata* metadata)
     DEBUG_FUNCTION();
     if (metadata->state != AssetMetadata::State::Unloaded)
         return;
+
+    auto& assets = asset_manager();
 
     if (metadata->locale.has_value()) {
         // Only load assets that match our locale
@@ -125,7 +131,20 @@ void loadAsset(AssetMetadata* metadata)
         file_data = readTempFile(metadata->fullName);
     }
 
-    auto& loader = asset_manager().get_asset_loader_for_type(metadata->type);
+    // Read the .metadata file if there is one.
+    auto& type_data = assets.asset_type_data[metadata->type];
+    if (type_data.config.parse_property.has_value()) {
+        auto metadata_file_data = readTempFile(metadata->metadata_file_full_name);
+        auto maybe_properties = Properties::from_file(metadata->metadata_file_full_name, metadata_file_data, type_data.config.parse_property.value());
+        if (maybe_properties.is_error()) {
+            logError("Failed to load asset metadata for {}: {}"_s, { metadata->fullName, maybe_properties.release_error() });
+            metadata->state = AssetMetadata::State::Error;
+            return;
+        }
+        metadata->metadata = maybe_properties.release_value();
+    }
+
+    auto& loader = assets.get_asset_loader_for_type(metadata->type);
     auto asset = loader.load_asset(*metadata, file_data);
     if (asset.is_error()) {
         logError("Failed to load asset {}: {}"_s, { metadata->fullName, asset.error() });
@@ -199,7 +218,8 @@ void AssetManager::scan_assets_from_directory(String subdirectory, Optional<Asse
         auto& file_info = it.value();
 
         if (file_info.flags.has(FileFlags::Directory) || file_info.flags.has(FileFlags::Hidden)
-            || (file_info.filename[0] == '.')) {
+            || (file_info.filename[0] == '.')
+            || (file_info.filename.ends_with(".metadata"_sv))) {
             continue;
         }
 
@@ -389,26 +409,26 @@ AssetLoader& AssetManager::get_asset_loader_for_type(AssetType type) const
     return asset_type_data[type].loader;
 }
 
-AssetType AssetManager::register_asset_type(String name, AssetLoader& loader, AssetConfig config)
+AssetType AssetManager::register_asset_type(String name, AssetLoader& loader, AssetConfig&& config)
 {
     AssetType type = m_next_asset_type++;
-
     ASSERT(asset_type_data.count == type);
-    AssetTypeData data {
-        .name = name,
-        .config = config,
-        .loader = loader,
-        .assets_with_this_type = {},
-        .placeholder_asset = {},
-        .missing_asset_names = {},
-    };
-    asset_type_data.append(move(data));
 
     if (config.directory.has_value())
         directoryNameToType.set(assetStrings.intern(config.directory.value()), type);
 
     if (config.file_extension.has_value())
         fileExtensionToType.set(assetStrings.intern(config.file_extension.value()), type);
+
+    AssetTypeData data {
+        .name = name,
+        .config = move(config),
+        .loader = loader,
+        .assets_with_this_type = {},
+        .placeholder_asset = {},
+        .missing_asset_names = {},
+    };
+    asset_type_data.append(move(data));
 
     return type;
 }

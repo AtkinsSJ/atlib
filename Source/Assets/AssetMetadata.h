@@ -11,6 +11,7 @@
 #include <Util/Flags.h>
 #include <Util/Locale.h>
 #include <Util/OwnedPtr.h>
+#include <Util/Properties.h>
 
 namespace Assets {
 
@@ -44,6 +45,9 @@ public:
     // shortName = "foo.png", fullName = "c:/mygame/assets/textures/foo.png"
     String shortName;
     String fullName;
+    // Only set if this asset type has metadata enabled
+    // "c:/mygame/assets/textures/foo.png.metadata"
+    String metadata_file_full_name;
 
     Flags<AssetFlags> flags;
 
@@ -54,6 +58,10 @@ public:
     };
     State state { State::Unloaded };
     Optional<Locale> locale;
+
+    // FIXME: It's super goofy that we have multiple kinds of asset metadata.
+    // This is the stuff from the .metadata file accompanying this asset.
+    Properties metadata;
 
     OwnedPtr<Asset> loaded_asset;
 };

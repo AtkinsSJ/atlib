@@ -16,17 +16,17 @@ void AssetLoader::register_types(AssetManager& assets)
 {
     m_theme_asset_type = assets.register_asset_type("UITheme"_s, *this, { .file_extension = "theme"_sv });
 
-    ButtonStyle::set_asset_type(assets.register_asset_type("ButtonStyle"_s, *this));
-    CheckboxStyle::set_asset_type(assets.register_asset_type("CheckboxStyle"_s, *this));
-    ConsoleStyle::set_asset_type(assets.register_asset_type("ConsoleStyle"_s, *this));
-    DropDownListStyle::set_asset_type(assets.register_asset_type("DropDownListStyle"_s, *this));
-    LabelStyle::set_asset_type(assets.register_asset_type("LabelStyle"_s, *this));
-    PanelStyle::set_asset_type(assets.register_asset_type("PanelStyle"_s, *this));
-    RadioButtonStyle::set_asset_type(assets.register_asset_type("RadioButtonStyle"_s, *this));
-    ScrollbarStyle::set_asset_type(assets.register_asset_type("ScrollbarStyle"_s, *this));
-    SliderStyle::set_asset_type(assets.register_asset_type("SliderStyle"_s, *this));
-    TextInputStyle::set_asset_type(assets.register_asset_type("TextInputStyle"_s, *this));
-    WindowStyle::set_asset_type(assets.register_asset_type("WindowStyle"_s, *this));
+    ButtonStyle::set_asset_type(assets.register_asset_type("ButtonStyle"_s, *this, {}));
+    CheckboxStyle::set_asset_type(assets.register_asset_type("CheckboxStyle"_s, *this, {}));
+    ConsoleStyle::set_asset_type(assets.register_asset_type("ConsoleStyle"_s, *this, {}));
+    DropDownListStyle::set_asset_type(assets.register_asset_type("DropDownListStyle"_s, *this, {}));
+    LabelStyle::set_asset_type(assets.register_asset_type("LabelStyle"_s, *this, {}));
+    PanelStyle::set_asset_type(assets.register_asset_type("PanelStyle"_s, *this, {}));
+    RadioButtonStyle::set_asset_type(assets.register_asset_type("RadioButtonStyle"_s, *this, {}));
+    ScrollbarStyle::set_asset_type(assets.register_asset_type("ScrollbarStyle"_s, *this, {}));
+    SliderStyle::set_asset_type(assets.register_asset_type("SliderStyle"_s, *this, {}));
+    TextInputStyle::set_asset_type(assets.register_asset_type("TextInputStyle"_s, *this, {}));
+    WindowStyle::set_asset_type(assets.register_asset_type("WindowStyle"_s, *this, {}));
 }
 
 void AssetLoader::create_placeholder_assets(AssetManager& assets)

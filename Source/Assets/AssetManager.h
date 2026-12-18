@@ -43,8 +43,9 @@ struct AssetManager final
     ChunkedArray<AssetMetadata> allAssets;
 
     struct AssetConfig {
-        Optional<StringView> directory;
-        Optional<StringView> file_extension;
+        Optional<StringView> directory {};
+        Optional<StringView> file_extension {};
+        Optional<Properties::ValueParser> parse_property {};
     };
 
     struct AssetTypeData {
@@ -91,7 +92,7 @@ struct AssetManager final
     void register_asset_loader(OwnedRef<AssetLoader>&&);
     AssetLoader& get_asset_loader_for_type(AssetType) const;
 
-    AssetType register_asset_type(String name, AssetLoader&, AssetConfig = {});
+    AssetType register_asset_type(String name, AssetLoader&, AssetConfig&&);
     void set_placeholder_asset(AssetType, OwnedRef<Asset>);
     AssetMetadata& get_placeholder_asset(AssetType);
 
