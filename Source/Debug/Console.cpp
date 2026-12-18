@@ -10,13 +10,13 @@
 #include <Debug/Keymap.h>
 #include <Gfx/BitmapFont.h>
 #include <Gfx/Renderer.h>
-#include <IO/LineReader.h>
 #include <Input/KeyboardShortcut.h>
 #include <Settings/Settings.h>
 #include <UI/Drawable.h>
 #include <UI/TextInput.h>
 #include <UI/Toast.h>
 #include <Util/Lexer.h>
+#include <Util/LineReader.h>
 
 static Console* s_console = nullptr;
 

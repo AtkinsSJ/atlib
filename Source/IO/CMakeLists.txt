@@ -5,7 +5,6 @@ add_library(IO STATIC
     DirectoryIterator.cpp
     DirectoryWatcher.cpp
     File.cpp
-    LineReader.cpp
     Paths.cpp
     WriteBuffer.cpp
 )

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025, Sam Atkins <sam@samatkins.co.uk>
+ * Copyright (c) 2025-2026, Sam Atkins <sam@samatkins.co.uk>
  *
  * SPDX-License-Identifier: BSD-2-Clause
  */
@@ -14,6 +14,7 @@ class BitArrayIterator;
 class Blob;
 struct DateTime;
 class Lexer;
+class LineReader;
 class Matrix4;
 class MemoryArena;
 struct Padding;

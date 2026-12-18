@@ -5,6 +5,7 @@
  */
 
 #include "LineReader.h"
+
 #include <Util/Log.h>
 #include <Util/Optional.h>
 #include <Util/Unicode.h>

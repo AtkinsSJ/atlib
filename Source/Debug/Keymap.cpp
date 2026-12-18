@@ -6,8 +6,8 @@
 
 #include "Keymap.h"
 
-#include <IO/LineReader.h>
 #include <Util/Lexer.h>
+#include <Util/LineReader.h>
 
 ErrorOr<OwnedRef<Keymap>> Keymap::load(AssetMetadata& metadata, Blob file_data)
 {

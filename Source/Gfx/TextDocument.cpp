@@ -6,7 +6,7 @@
 
 #include "TextDocument.h"
 #include <Assets/AssetManager.h>
-#include <IO/LineReader.h>
+#include <Util/LineReader.h>
 
 ErrorOr<OwnedRef<TextDocument>> TextDocument::load(AssetMetadata& metadata, Blob file_data)
 {

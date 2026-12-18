@@ -9,9 +9,9 @@
 #include <Assets/AssetRef.h>
 #include <Assets/ContainerAsset.h>
 #include <IO/File.h>
-#include <IO/LineReader.h>
 #include <SDL3_image/SDL_image.h>
 #include <Util/Lexer.h>
+#include <Util/LineReader.h>
 
 // FIXME: Put this somewhere proper eventually. It's currently duplicated with the Texture loading code.
 static SDL_Surface* createSurfaceFromFileData(Blob fileData, String name)

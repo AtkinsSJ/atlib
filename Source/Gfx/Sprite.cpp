@@ -12,8 +12,8 @@
 #include <Gfx/AnimatedSprite.h>
 #include <Gfx/Ninepatch.h>
 #include <Gfx/Texture.h>
-#include <IO/LineReader.h>
 #include <Util/Lexer.h>
+#include <Util/LineReader.h>
 
 Sprite& Sprite::get(StringView name)
 {

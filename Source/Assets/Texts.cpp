@@ -6,8 +6,8 @@
 
 #include "Texts.h"
 #include <Assets/AssetManager.h>
-#include <IO/LineReader.h>
 #include <Util/Lexer.h>
+#include <Util/LineReader.h>
 #include <Util/StringBuilder.h>
 
 namespace Assets {

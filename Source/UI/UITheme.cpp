@@ -9,9 +9,9 @@
 #include <Assets/AssetManager.h>
 #include <Assets/ContainerAsset.h>
 #include <Gfx/BitmapFont.h>
-#include <IO/LineReader.h>
 #include <UI/StatBar.h>
 #include <Util/Lexer.h>
+#include <Util/LineReader.h>
 
 namespace UI {
 

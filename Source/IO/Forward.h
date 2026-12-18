@@ -13,5 +13,4 @@ class DirectoryWatcher;
 struct File;
 struct FileHandle;
 struct FileInfo;
-class LineReader;
 struct WriteBuffer;
