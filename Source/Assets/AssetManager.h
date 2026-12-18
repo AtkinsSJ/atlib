@@ -46,6 +46,7 @@ struct AssetManager final
         Optional<StringView> directory {};
         Optional<StringView> file_extension {};
         Optional<Properties::ValueParser> parse_property {};
+        Flags<AssetFlags> flags { default_asset_flags };
     };
 
     struct AssetTypeData {
@@ -84,7 +85,7 @@ struct AssetManager final
     Locale locale() const { return m_locale; }
 
     void scan_assets();
-    AssetMetadata* add_asset(AssetType type, StringView short_name, Flags<AssetFlags> flags = default_asset_flags);
+    AssetMetadata* add_asset(AssetType type, StringView short_name);
     void load_assets();
     void reload();
 

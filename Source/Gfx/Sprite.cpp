@@ -57,7 +57,7 @@ static AssetMetadata* add_sprite_group(StringView name, s32 spriteCount)
 {
     ASSERT(spriteCount > 0); // Must have a positive number of sprites in a Sprite Group!
 
-    AssetMetadata* metadata = asset_manager().add_asset(SpriteGroup::asset_type(), name, {});
+    AssetMetadata* metadata = asset_manager().add_asset(SpriteGroup::asset_type(), name);
     auto asset = adopt_own(*new SpriteGroup);
     asset->sprites = asset_manager().allocate_array<Sprite>(spriteCount);
 
@@ -71,7 +71,7 @@ static AssetMetadata* add_ninepatch(StringView name, StringView filename, s32 pu
     AssetMetadata* texture_metadata = asset_manager().add_asset(Texture::asset_type(), filename);
     texture_metadata->ensure_is_loaded();
 
-    AssetMetadata* metadata = asset_manager().add_asset(Ninepatch::asset_type(), name, {});
+    AssetMetadata* metadata = asset_manager().add_asset(Ninepatch::asset_type(), name);
     metadata->loaded_asset = adopt_own(*new Ninepatch(*texture_metadata, pu0, pu1, pu2, pu3, pv0, pv1, pv2, pv3));
     metadata->state = AssetMetadata::State::Loaded;
     return metadata;
@@ -81,7 +81,7 @@ static AssetMetadata* add_sprite_animation(StringView name, StringView sprite_gr
 {
     ASSERT(!frames.is_empty());
 
-    AssetMetadata* metadata = asset_manager().add_asset(SpriteAnimation::asset_type(), name, {});
+    AssetMetadata* metadata = asset_manager().add_asset(SpriteAnimation::asset_type(), name);
 
     auto flattened_frames = asset_manager().allocate_array<u32>(frames.count);
     for (auto it = frames.iterate(); it.hasNext(); it.next()) {

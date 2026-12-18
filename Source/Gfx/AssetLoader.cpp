@@ -42,16 +42,16 @@ void AssetLoader::register_types(AssetManager& assets)
             } },
         }));
 
-    Ninepatch::set_asset_type(assets.register_asset_type("Ninepatch"_s, *this, {}));
+    Ninepatch::set_asset_type(assets.register_asset_type("Ninepatch"_s, *this, { .flags = {} }));
 
     m_palette_defs_type = assets.register_asset_type("PaletteDefs"_s, *this, { .file_extension = "palettes"_sv });
-    Palette::set_asset_type(assets.register_asset_type("Palette"_s, *this, {}));
+    Palette::set_asset_type(assets.register_asset_type("Palette"_s, *this, { .flags = {} }));
 
     Shader::set_asset_type(assets.register_asset_type("Shader"_s, *this, { .directory = "shaders"_sv }));
 
     m_sprite_defs_type = assets.register_asset_type("SpriteDefs"_s, *this, { .file_extension = "sprites"_sv });
-    SpriteAnimation::set_asset_type(assets.register_asset_type("SpriteAnimation"_s, *this, {}));
-    SpriteGroup::set_asset_type(assets.register_asset_type("Sprite"_s, *this, {}));
+    SpriteAnimation::set_asset_type(assets.register_asset_type("SpriteAnimation"_s, *this, { .flags = {} }));
+    SpriteGroup::set_asset_type(assets.register_asset_type("Sprite"_s, *this, { .flags = {} }));
 
     TextDocument::set_asset_type(assets.register_asset_type("TextDocument"_s, *this, { .file_extension = "txt"_sv }));
 

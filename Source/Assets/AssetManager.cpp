@@ -74,17 +74,19 @@ void AssetManager::deallocate_internal(Span<u8> data)
     deallocate_raw(data.raw_data());
 }
 
-AssetMetadata* AssetManager::add_asset(AssetType type, StringView short_name, Flags<AssetFlags> flags)
+AssetMetadata* AssetManager::add_asset(AssetType type, StringView short_name)
 {
     String internedShortName = assetStrings.intern(short_name);
 
     if (AssetMetadata* existing = getAssetIfExists(type, internedShortName))
         return existing;
 
+    auto& type_data = asset_type_data[type];
+
     AssetMetadata* asset = allAssets.appendBlank();
     asset->type = type;
     asset->shortName = internedShortName;
-    if (flags.has(AssetFlags::IsAFile)) {
+    if (type_data.config.flags.has(AssetFlags::IsAFile)) {
         asset->fullName = assetStrings.intern(make_asset_path(asset->type, internedShortName));
         if (auto locale_string = get_file_locale_segment(asset->fullName); locale_string.has_value()) {
             asset->locale = locale_from_string(locale_string.value().deprecated_to_string());
@@ -92,14 +94,13 @@ AssetMetadata* AssetManager::add_asset(AssetType type, StringView short_name, Fl
                 logWarn("Unrecognized locale for asset '{0}'."_s, { asset->fullName });
         }
 
-        if (asset_type_data[type].config.parse_property.has_value()) {
+        if (type_data.config.parse_property.has_value()) {
             asset->metadata_file_full_name = assetStrings.intern(make_asset_path(asset->type, myprintf("{}.metadata"_s, { internedShortName })));
         }
     }
     asset->state = AssetMetadata::State::Unloaded;
-    asset->flags = flags;
 
-    asset_type_data[type].assets_with_this_type.set(internedShortName, asset);
+    type_data.assets_with_this_type.set(internedShortName, asset);
 
     return asset;
 }
@@ -125,14 +126,15 @@ void loadAsset(AssetMetadata* metadata)
     }
 
     Blob file_data = {};
+    auto& type_data = assets.asset_type_data[metadata->type];
+
     // Some assets (meta-assets?) have no file associated with them, because they are composed of other assets.
     // eg, ShaderPrograms are made of several ShaderParts.
-    if (metadata->flags.has(AssetFlags::IsAFile)) {
+    if (type_data.config.flags.has(AssetFlags::IsAFile)) {
         file_data = readTempFile(metadata->fullName);
     }
 
     // Read the .metadata file if there is one.
-    auto& type_data = assets.asset_type_data[metadata->type];
     if (type_data.config.parse_property.has_value()) {
         auto metadata_file_data = readTempFile(metadata->metadata_file_full_name);
         auto maybe_properties = Properties::from_file(metadata->metadata_file_full_name, metadata_file_data, type_data.config.parse_property.value());
@@ -203,8 +205,6 @@ void AssetManager::scan_assets_from_directory(String subdirectory, Optional<Asse
         pathToScan = constructPath({ assetsPath, subdirectory });
     }
 
-    auto assetFlags = default_asset_flags;
-
     auto iterate = iterate_directory(pathToScan);
     if (iterate.is_error()) {
         logError("Failed to iterate asset directory: {}"_s, { iterate.error() });
@@ -233,7 +233,7 @@ void AssetManager::scan_assets_from_directory(String subdirectory, Optional<Asse
         }();
 
         if (assetType.has_value()) {
-            add_asset(assetType.value(), filename, assetFlags);
+            add_asset(assetType.value(), filename);
         } else {
             logInfo("Skipping unrecognized asset file `{}`"_s, { filename });
         }
@@ -439,7 +439,6 @@ void AssetManager::set_placeholder_asset(AssetType type, OwnedRef<Asset> asset)
         .type = type,
         .shortName = {},
         .fullName = {},
-        .flags = {},
         .state = AssetMetadata::State::Loaded,
         .loaded_asset = move(asset),
     };

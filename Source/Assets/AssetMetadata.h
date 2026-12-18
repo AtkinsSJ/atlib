@@ -49,8 +49,6 @@ public:
     // "c:/mygame/assets/textures/foo.png.metadata"
     String metadata_file_full_name;
 
-    Flags<AssetFlags> flags;
-
     enum class State : u8 {
         Unloaded,
         Loaded,

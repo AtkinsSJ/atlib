@@ -141,7 +141,7 @@ ErrorOr<OwnedRef<Asset>> Palette::load_defs(AssetMetadata& metadata, Blob file_d
                 colours_array[i] = lerp(palette.from_color.value(), palette.to_color.value(), i * ratio);
             }
 
-            auto& palette_metadata = *asset_manager().add_asset(asset_type(), palette.name, {});
+            auto& palette_metadata = *asset_manager().add_asset(asset_type(), palette.name);
             palette_metadata.loaded_asset = adopt_own(*new Palette(palette.type, move(colours_array)));
             palette_metadata.state = AssetMetadata::State::Loaded;
             children.append(palette_metadata.get_ref());
@@ -152,7 +152,7 @@ ErrorOr<OwnedRef<Asset>> Palette::load_defs(AssetMetadata& metadata, Blob file_d
             for (auto i = 0u; i < colours_array.count(); i++)
                 colours_array[i] = palette.fixed_colors.get(i);
 
-            auto& palette_metadata = *asset_manager().add_asset(asset_type(), palette.name, {});
+            auto& palette_metadata = *asset_manager().add_asset(asset_type(), palette.name);
             palette_metadata.loaded_asset = adopt_own(*new Palette(palette.type, move(colours_array)));
             palette_metadata.state = AssetMetadata::State::Loaded;
             children.append(palette_metadata.get_ref());
