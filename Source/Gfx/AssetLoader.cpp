@@ -25,8 +25,22 @@ void AssetLoader::register_types(AssetManager& assets)
 {
     BitmapFont::set_asset_type(assets.register_asset_type("BitmapFont"_s, *this, { .directory = "fonts"_sv }));
 
-    m_cursor_defs_type = assets.register_asset_type("CursorDefs"_s, *this, { .file_extension = "cursors"_sv });
-    Cursor::set_asset_type(assets.register_asset_type("Cursor"_s, *this, {}));
+    Cursor::set_asset_type(assets.register_asset_type("Cursor"_s, *this,
+        {
+            .directory = "cursors"_sv,
+            // FIXME: Move this into a Cursor::parse_properties() function?
+            //        Function<> doesn't seem compatible with that currently.
+            .parse_property = { [](StringView property_name, Lexer& lexer) -> ErrorOr<Properties::Value> {
+                if (property_name == "hotspot"_sv) {
+                    auto hotspot = V2I::read_position(lexer);
+                    lexer.discard_whitespace();
+                    if (!hotspot.has_value() || lexer.has_next())
+                        return Error { "Expected `hotspot X,Y`, where X and Y are integers"_s };
+                    return { hotspot.release_value() };
+                }
+                return Error { myprintf("Unrecognized property '{}'"_s, { property_name }) };
+            } },
+        }));
 
     Ninepatch::set_asset_type(assets.register_asset_type("Ninepatch"_s, *this, {}));
 
@@ -79,8 +93,8 @@ ErrorOr<OwnedRef<Asset>> AssetLoader::load_asset(AssetMetadata& metadata, Blob f
     if (metadata.type == BitmapFont::asset_type())
         return to_error_or_asset(BitmapFont::load_from_bmf_data(metadata, file_data));
 
-    if (metadata.type == m_cursor_defs_type)
-        return to_error_or_asset(Cursor::load_defs(metadata, file_data));
+    if (metadata.type == Cursor::asset_type())
+        return to_error_or_asset(Cursor::load(metadata, file_data));
 
     if (metadata.type == m_palette_defs_type)
         return to_error_or_asset(Palette::load_defs(metadata, file_data));

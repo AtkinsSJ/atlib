@@ -37,57 +37,14 @@ static SDL_Surface* createSurfaceFromFileData(Blob fileData, String name)
     return result;
 }
 
-ErrorOr<OwnedRef<Asset>> Cursor::load_defs(AssetMetadata& metadata, Blob data)
+ErrorOr<OwnedRef<Cursor>> Cursor::load(AssetMetadata& metadata, Blob data)
 {
-    LineReader reader { metadata.shortName, data };
+    auto* cursor_surface = createSurfaceFromFileData(data, metadata.shortName);
+    V2I hotspot = metadata.metadata.get<V2I>("hotspot"_s).value_or(V2I {});
+    auto* sdl_cursor = SDL_CreateColorCursor(cursor_surface, hotspot.x, hotspot.y);
+    SDL_DestroySurface(cursor_surface);
 
-    struct CursorDef {
-        StringView name;
-        StringView filename;
-        V2I hotspot;
-    };
-    ChunkedArray<CursorDef> cursor_defs { temp_arena(), 128 };
-
-    while (reader.load_next_line()) {
-        Lexer lexer { reader.current_line() };
-        auto name_token = lexer.consume_token();
-        lexer.discard_whitespace();
-        if (!name_token.has_value())
-            continue;
-
-        auto filename = lexer.consume_token();
-        lexer.discard_whitespace();
-        auto hotspot = V2I::read_position(lexer);
-        lexer.discard_whitespace();
-        if (!filename.has_value() || !hotspot.has_value() || lexer.has_next())
-            return reader.make_error_message("Couldn't parse cursor definition. Expected 'name filename.png hot-x,hot-y'."_s);
-
-        cursor_defs.append({
-            .name = name_token.release_value(),
-            .filename = filename.release_value(),
-            .hotspot = hotspot.release_value(),
-        });
-    }
-
-    auto children = asset_manager().allocate_array<GenericAssetRef>(cursor_defs.count);
-
-    for (auto it = cursor_defs.iterate(); it.hasNext(); it.next()) {
-        auto& cursor_def = it.get();
-
-        AssetMetadata* cursor_metadata = asset_manager().add_asset(asset_type(), cursor_def.name, {});
-
-        auto image_path = asset_manager().make_asset_path(asset_type(), cursor_def.filename);
-        auto image_data = readTempFile(image_path);
-        auto* cursor_surface = createSurfaceFromFileData(image_data, metadata.shortName);
-        auto* sdl_cursor = SDL_CreateColorCursor(cursor_surface, cursor_def.hotspot.x, cursor_def.hotspot.y);
-        SDL_DestroySurface(cursor_surface);
-
-        cursor_metadata->loaded_asset = adopt_own(*new Cursor(sdl_cursor));
-        cursor_metadata->state = AssetMetadata::State::Loaded;
-        children.append(cursor_metadata->get_ref());
-    }
-
-    return { adopt_own(*new ContainerAsset(move(children))) };
+    return adopt_own(*new Cursor(sdl_cursor));
 }
 
 Cursor::Cursor()
