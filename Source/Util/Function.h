@@ -29,12 +29,23 @@ public:
         m_callable = adopt_own_if_nonnull(new Wrapper<C> { move(callable) });
     }
 
+    Function(Function<Out(In...)>&& other)
+        : m_callable(move(other.m_callable))
+    {
+    }
+
     template<typename Callable>
     requires(IsCallableWithArguments<Callable, Out, In...>)
     Function& operator=(Callable&& callable)
     {
         using C = RemoveConstReference<Callable>;
         m_callable = adopt_own_if_nonnull(new Wrapper<C> { move(callable) });
+        return *this;
+    }
+
+    Function& operator=(Function<Out(In...)>&& other)
+    {
+        m_callable = move(other.m_callable);
         return *this;
     }
 
