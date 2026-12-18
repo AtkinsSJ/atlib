@@ -27,6 +27,7 @@ public:
 
     Optional(Optional&& other)
         : m_has_value(other.has_value())
+        , m_blank()
     {
         if (other.has_value())
             m_value = other.release_value();
