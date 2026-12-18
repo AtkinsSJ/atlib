@@ -18,6 +18,7 @@ class LineReader;
 class Matrix4;
 class MemoryArena;
 struct Padding;
+class Properties;
 class Random;
 class RawAllocator;
 class Rect2;

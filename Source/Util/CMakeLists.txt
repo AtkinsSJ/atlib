@@ -14,6 +14,7 @@ add_library(Util STATIC
     MemoryArena.cpp
     Padding.cpp
     Platform.cpp
+    Properties.cpp
     Random.cpp
     RawAllocator.cpp
     Rectangle.cpp
